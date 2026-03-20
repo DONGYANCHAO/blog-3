@@ -29,3 +29,22 @@ export interface FilterState {
   selectedCategory: string | null;
   selectedTag: string | null;
 }
+
+export interface Comment {
+  id: string;
+  articleId: string;
+  nickname: string;
+  email?: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface LikeState {
+  [articleId: string]: boolean;
+}
+
+export interface ShareOption {
+  name: string;
+  icon: string;
+  action: (url: string, title: string) => void;
+}

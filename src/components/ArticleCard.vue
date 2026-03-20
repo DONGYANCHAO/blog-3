@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import type { Article } from '../types';
-import { useArticleStore } from '../stores';
+import { useArticleStore, useLikeStore, useCommentStore } from '../stores';
+import ShareButton from './ShareButton.vue';
 
 const props = defineProps<{
   article: Article;
@@ -9,10 +10,17 @@ const props = defineProps<{
 
 const router = useRouter();
 const articleStore = useArticleStore();
+const likeStore = useLikeStore();
+const commentStore = useCommentStore();
 
 const handleClick = () => {
   articleStore.incrementViews(props.article.id);
   router.push(`/article/${props.article.id}`);
+};
+
+const handleLike = (event: Event) => {
+  event.stopPropagation();
+  likeStore.toggleLike(props.article.id);
 };
 
 const formatDate = (dateStr: string) => {
@@ -23,6 +31,10 @@ const formatDate = (dateStr: string) => {
     day: 'numeric'
   });
 };
+
+const isLiked = () => likeStore.isLiked(props.article.id);
+const getLikeCount = () => likeStore.getLikeCount(props.article.id);
+const getCommentCount = () => commentStore.getCommentCountByArticleId(props.article.id);
 </script>
 
 <template>
@@ -30,6 +42,12 @@ const formatDate = (dateStr: string) => {
     <div class="card-image">
       <img :src="article.cover" :alt="article.title" loading="lazy">
       <span class="category-badge">{{ article.category }}</span>
+      <ShareButton 
+        :article-id="article.id" 
+        :title="article.title" 
+        :show-text="false"
+        position="card"
+      />
     </div>
     <div class="card-content">
       <h2 class="card-title">{{ article.title }}</h2>
@@ -70,10 +88,31 @@ const formatDate = (dateStr: string) => {
           </span>
         </div>
       </div>
-      <div class="card-tags">
-        <span v-for="tag in article.tags.slice(0, 3)" :key="tag" class="tag">
-          {{ tag }}
-        </span>
+      <div class="card-footer">
+        <div class="card-tags">
+          <span v-for="tag in article.tags.slice(0, 3)" :key="tag" class="tag">
+            {{ tag }}
+          </span>
+        </div>
+        <div class="card-actions">
+          <button 
+            class="action-btn like-btn" 
+            :class="{ liked: isLiked() }"
+            @click="handleLike"
+            :title="isLiked() ? '取消点赞' : '点赞'"
+          >
+            <svg viewBox="0 0 24 24" :fill="isLiked() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            <span>{{ getLikeCount() }}</span>
+          </button>
+          <span class="action-btn comment-count">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span>{{ getCommentCount() }}</span>
+          </span>
+        </div>
       </div>
     </div>
   </article>
@@ -209,6 +248,65 @@ const formatDate = (dateStr: string) => {
   background: var(--primary-light);
   border-color: var(--primary-color);
   color: var(--primary-color);
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.like-btn:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.like-btn.liked {
+  color: #ef4444;
+}
+
+.like-btn.liked svg {
+  animation: heartBeat 0.3s ease-in-out;
+}
+
+@keyframes heartBeat {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.comment-count {
+  cursor: default;
+}
+
+.article-card:hover .share-button-container.card {
+  opacity: 1;
 }
 
 @media (max-width: 640px) {
