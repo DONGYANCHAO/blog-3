@@ -12,6 +12,20 @@ export interface Article {
   views: number;
 }
 
+export interface Comment {
+  id: string;
+  articleId: string;
+  nickname: string;
+  email?: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface LikeState {
+  articleId: string;
+  liked: boolean;
+}
+
 export interface Category {
   name: string;
   count: number;

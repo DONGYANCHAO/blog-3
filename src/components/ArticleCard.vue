@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { computed } from 'vue';
 import type { Article } from '../types';
-import { useArticleStore } from '../stores';
+import { useArticleStore, useLikeStore, useCommentStore } from '../stores';
+import ShareButton from './ShareButton.vue';
 
 const props = defineProps<{
   article: Article;
@@ -9,6 +11,17 @@ const props = defineProps<{
 
 const router = useRouter();
 const articleStore = useArticleStore();
+const likeStore = useLikeStore();
+const commentStore = useCommentStore();
+
+const likeCount = computed(() => likeStore.getLikeCount(props.article.id));
+const commentCount = computed(() => commentStore.getCommentCountByArticleId(props.article.id));
+const isLiked = computed(() => likeStore.isLiked(props.article.id));
+
+const toggleLike = (e: Event) => {
+  e.stopPropagation();
+  likeStore.toggleLike(props.article.id);
+};
 
 const handleClick = () => {
   articleStore.incrementViews(props.article.id);
@@ -30,6 +43,9 @@ const formatDate = (dateStr: string) => {
     <div class="card-image">
       <img :src="article.cover" :alt="article.title" loading="lazy">
       <span class="category-badge">{{ article.category }}</span>
+      <div class="card-share-btn">
+        <ShareButton :article-id="article.id" :article-title="article.title" />
+      </div>
     </div>
     <div class="card-content">
       <h2 class="card-title">{{ article.title }}</h2>
@@ -68,6 +84,18 @@ const formatDate = (dateStr: string) => {
             </svg>
             {{ article.views }}
           </span>
+          <span class="comments">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            {{ commentCount }}
+          </span>
+          <button class="like-btn" :class="{ liked: isLiked }" @click="toggleLike">
+            <svg viewBox="0 0 24 24" :fill="isLiked ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            {{ likeCount }}
+          </button>
         </div>
       </div>
       <div class="card-tags">
@@ -124,6 +152,22 @@ const formatDate = (dateStr: string) => {
   font-weight: 500;
   border-radius: 16px;
   backdrop-filter: blur(4px);
+  z-index: 1;
+}
+
+.card-share-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  z-index: 1;
+}
+
+.article-card:hover .card-share-btn {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .card-content {
@@ -176,12 +220,28 @@ const formatDate = (dateStr: string) => {
   gap: 12px;
 }
 
-.card-meta span {
+.card-meta span,
+.card-meta button {
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 12px;
   color: var(--text-tertiary);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color 0.3s ease;
+}
+
+.card-meta span:hover,
+.card-meta button:hover {
+  color: var(--primary-color);
+}
+
+.card-meta button.liked {
+  color: #ef4444;
 }
 
 .card-meta svg {

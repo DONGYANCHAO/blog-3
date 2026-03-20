@@ -16,11 +16,7 @@ onMounted(() => {
   <div class="app" :class="{ 'dark': themeStore.isDark }">
     <Navbar />
     <main class="main">
-      <router-view v-slot="{ Component }">
-        <transition name="page" mode="out-in">
-          <component :is="Component" />
-        </transition>
-      </router-view>
+      <router-view />
     </main>
     <Footer />
     <BackToTop />

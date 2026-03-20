@@ -39,14 +39,13 @@ const router = createRouter({
   }
 });
 
-router.beforeEach((to, _from, next) => {
+router.beforeEach((to) => {
   const title = to.meta.title as string;
   if (title) {
     document.title = `${title} - 我的博客`;
   } else {
     document.title = '我的博客';
   }
-  next();
 });
 
 export default router;
