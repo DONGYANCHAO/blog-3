@@ -29,3 +29,19 @@ export interface FilterState {
   selectedCategory: string | null;
   selectedTag: string | null;
 }
+
+export interface Comment {
+  id: string;
+  articleId: string;
+  nickname: string;
+  email?: string;
+  content: string;
+  createdAt: string;
+  avatar: string;
+}
+
+export interface ArticleLikes {
+  articleId: string;
+  count: number;
+  likedBy: string[];
+}
